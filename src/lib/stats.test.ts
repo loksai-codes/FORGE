@@ -21,8 +21,12 @@ describe('currentStreak', () => {
   it('starts from yesterday if today is empty', () => {
     expect(currentStreak(e, 'noFap', '2027-01-04')).toBe(3);
   });
-  it('is 0 if today is logged false', () => {
-    expect(currentStreak({ ...e, '2027-01-04': mk('2027-01-04', []) }, 'noFap', '2027-01-04')).toBe(0);
+  it('is 0 if today is checked in with this goal false', () => {
+    expect(currentStreak({ ...e, '2027-01-04': mk('2027-01-04', ['amazon']) }, 'noFap', '2027-01-04')).toBe(0);
+  });
+  it('ignores a today-entry with no goals ticked yet (weight-only morning log)', () => {
+    const morning = { ...e, '2027-01-04': mk('2027-01-04', [], { weight: 71 }) };
+    expect(currentStreak(morning, 'noFap', '2027-01-04')).toBe(3);
   });
   it('a missing day breaks the streak', () => {
     const gap = toMap([mk('2027-01-01', ['amazon']), mk('2027-01-03', ['amazon']), mk('2027-01-04', ['amazon'])]);

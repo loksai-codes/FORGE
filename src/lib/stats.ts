@@ -16,9 +16,11 @@ export function isPerfect(entry: DayEntry | undefined): boolean {
 /**
  * Consecutive days with the goal true, going back from today.
  * If today has no entry yet, start from yesterday. A missing day breaks it.
+ * A today-entry with no goals ticked (e.g. only weight logged in the morning)
+ * counts as "not checked in yet", so streaks do not look broken early in the day.
  */
 export function currentStreak(entries: Entries, goal: GoalKey, today: string = todayKey()): number {
-  let d = entries[today] ? today : addDays(today, -1);
+  let d = score(entries[today]) > 0 ? today : addDays(today, -1);
   let n = 0;
   while (entries[d]?.goals[goal]) {
     n++;
