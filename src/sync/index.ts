@@ -38,6 +38,7 @@ export async function flushQueue(): Promise<void> {
     }
     store().setSync({ syncStatus: 'syncing', online: true });
 
+    let sheetHadNewer = false;
     // Loop until the queue is empty (new saves during a flush are picked up too).
     for (let guard = 0; guard < 50; guard++) {
       const { queue, entries } = store();
@@ -54,7 +55,14 @@ export async function flushQueue(): Promise<void> {
       // saved → written; skipped → the sheet already holds a newer version (pull with Restore).
       const ok = new Set([...res.saved, ...res.skipped]);
       await store().markSynced(sent.filter((s) => ok.has(s.date)));
+      if (res.skipped.length) sheetHadNewer = true;
       if (!res.saved.length && !res.skipped.length) break; // nothing accepted; avoid a tight loop
+    }
+
+    // The sheet held a newer version of some day (edited elsewhere): pull it so the phone shows it.
+    if (sheetHadNewer) {
+      const all = await fetchAll();
+      await store().applyRemote(all.entries ?? []);
     }
 
     await store().setLastSyncAt(Date.now());
