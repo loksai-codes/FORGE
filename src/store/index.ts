@@ -40,6 +40,7 @@ interface ForgeState {
   updateSettings: (patch: Partial<Settings>) => Promise<void>;
   markSynced: (confirmed: { date: string; updatedAt: number }[]) => Promise<void>;
   applyRemote: (remote: RemoteEntry[]) => Promise<void>;
+  dropFromQueue: (dates: string[]) => Promise<void>;
   setSync: (p: Partial<Pick<ForgeState, 'syncStatus' | 'failCount' | 'lastError' | 'online'>>) => void;
   setLastSyncAt: (ms: number) => Promise<void>;
   showToast: (msg: string | null) => void;
@@ -112,6 +113,12 @@ export const useForge = create<ForgeState>((set, get) => ({
     const queue = enqueue(get().queue, ...push);
     set({ entries, queue });
     await Promise.all([saveEntries(entries), saveQueue(queue)]);
+  },
+
+  dropFromQueue: async (dates) => {
+    const queue = get().queue.filter((d) => !dates.includes(d));
+    set({ queue });
+    await saveQueue(queue);
   },
 
   setSync: (p) => set(p),

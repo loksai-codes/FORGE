@@ -1,5 +1,8 @@
+import { Redirect } from 'expo-router';
 import Tabs from 'expo-router/js-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabIcon, TabIconName } from '../../src/components/TabIcon';
+import { devIgnoreStart, isBeforeStart } from '../../src/lib/dates';
 import { colors, fonts } from '../../src/theme';
 
 const TABS: { name: string; title: string; icon: TabIconName }[] = [
@@ -11,6 +14,11 @@ const TABS: { name: string; title: string; icon: TabIconName }[] = [
 ];
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+
+  // Before 2027-01-01 (IST) show the countdown, unless the dev flag is set.
+  if (isBeforeStart() && !devIgnoreStart()) return <Redirect href="/countdown" />;
+
   return (
     <Tabs
       screenOptions={{
@@ -19,8 +27,9 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.black,
           borderTopWidth: 0,
-          height: 72,
+          height: 66 + insets.bottom,
           paddingTop: 8,
+          paddingBottom: insets.bottom + 6,
         },
         tabBarActiveTintColor: colors.ivory,
         tabBarInactiveTintColor: colors.ivoryMuted,
