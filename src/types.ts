@@ -28,6 +28,7 @@ export interface Settings {
   reminderEnabled: boolean;
   startWeight?: number;
   targetWeight: number; // default 65
+  notifAsked: boolean; // asked for notification permission once
 }
 
 /** AsyncStorage keys. */
